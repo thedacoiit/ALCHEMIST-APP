@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Alchemist">
+<meta name="mobile-web-app-capable" content="yes">
+<title>The Alchemist</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#FFD700;--gold-dim:#FFD70033;--gold-soft:#FFD70018;--gold-line:#FFD70022;
+  --bg:#0a0a0f;--bg2:#0e0e1c;--bg3:#131326;--bg4:#1a1a2e;
+  --text:#fff;--text2:#aaa;--text3:#555;--text4:#333;
+  --red:#ff4444;--green:#44ff88;--blue:#4488ff;
+  --border:1px solid var(--gold-line);--r:12px;--rs:8px;
+  --fh:'Rajdhani',sans-serif;--fb:'DM Sans',sans-serif;
+  --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--fb);color:var(--text);font-size:14px;line-height:1.5}
+input,select,textarea,button{font-family:var(--fb)}
+select option{background:var(--bg2)}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.active{display:flex}
+
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.5s}
+#loader.out{opacity:0;pointer-events:none}
+.l-logo{width:80px;height:80px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:32px;color:#111;margin-bottom:14px;animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 24px #FFD70033}50%{box-shadow:0 0 52px #FFD70077}}
+.l-txt{font-family:var(--fh);font-size:12px;color:var(--text3);letter-spacing:3px}
+.l-sub{font-size:11px;color:var(--text4);margin-top:6px}
+
+.hdr{background:var(--bg2);padding:12px 15px;display:flex;align-items:center;gap:11px;border-bottom:var(--border);flex-shrink:0}
+.hdr-logo{width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:15px;color:#111;flex-shrink:0}
+.hdr-info{flex:1;min-width:0}
+.hdr-title{font-family:var(--fh);font-size:16px;font-weight:700;color:var(--gold);letter-spacing:0.5px;line-height:1.2}
+.hdr-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.hdr-btn{background:none;border:var(--border);color:var(--gold);padding:5px 11px;border-radius:var(--rs);font-size:11px;cursor:pointer;flex-shrink:0}
+.hdr-btn:active{background:var(--gold-soft)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text4);flex-shrink:0;margin-left:4px}
+.sync-dot.live{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.content{flex:1;overflow-y:auto;padding:13px;padding-bottom:calc(70px + var(--sb));-webkit-overflow-scrolling:touch}
+.content::-webkit-scrollbar{display:none}
+
+.tabbar{background:var(--bg2);border-top:var(--border);display:flex;flex-shrink:0;padding:5px 0 calc(7px + var(--sb))}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 2px;border:none;background:none}
+.tab-ic{font-size:17px;line-height:1}
+.tab-lb{font-size:8px;color:var(--text4);white-space:nowrap}
+.tab.on .tab-lb{color:var(--gold)}
+.tab.on .tab-ic{filter:drop-shadow(0 0 5px #FFD70077)}
+
+#loginScreen{justify-content:center;align-items:center;padding:20px}
+.lw{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
+.l-login-logo{width:74px;height:74px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:28px;color:#111;margin-bottom:10px;animation:glow 3s ease-in-out infinite}
+.l-title{font-family:var(--fh);font-size:26px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:3px}
+.l-sub{font-size:11px;color:var(--text3);margin-bottom:24px;text-align:center;line-height:1.8}
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;margin-bottom:20px}
+.dept-card{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:13px 8px;cursor:pointer;text-align:center;transition:all 0.15s;user-select:none}
+.dept-card:active,.dept-card.sel{border-color:var(--gold);background:var(--gold-soft)}
+.dept-ic{font-size:20px;margin-bottom:5px}
+.dept-nm{font-family:var(--fh);font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.3px}
+.dept-hi{font-size:9px;color:var(--text3);margin-top:2px}
+.pin-wrap{display:none;flex-direction:column;align-items:center;width:100%}
+.pin-lbl{font-size:12px;color:var(--text2);margin-bottom:10px;text-align:center}
+.pin-dots{display:flex;gap:13px;margin-bottom:18px}
+.pin-dot{width:13px;height:13px;border-radius:50%;background:var(--bg4);border:2px solid var(--text4);transition:all 0.1s}
+.pin-dot.on{background:var(--gold);border-color:var(--gold);transform:scale(1.1)}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;max-width:250px}
+.num-btn{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:15px;font-family:var(--fh);font-size:21px;font-weight:600;color:var(--text);cursor:pointer;text-align:center;user-select:none;transition:all 0.1s}
+.num-btn:active{background:var(--gold-soft);border-color:var(--gold)}
+.num-btn.del{font-size:13px;color:var(--text3);font-family:var(--fb)}
+.num-btn.zero{grid-column:2}
+.pin-err{color:#ff6b6b;font-size:11px;margin-top:7px;min-height:15px;text-align:center}
+.back-link{margin-top:12px;background:none;border:1px solid var(--bg4);color:var(--text3);padding:6px 18px;border-radius:var(--rs);cursor:pointer;font-size:11px}
+
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.sc{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:12px}
+.sv{font-family:var(--fh);font-size:22px;font-weight:700;color:var(--gold)}
+.sl{font-size:10px;color:var(--text3);margin-top:2px}
+.shi{font-size:9px;color:var(--text4);margin-top:1px}
+.sec{font-family:var(--fh);font-size:10px;font-weight:700;color:var(--gold);margin:13px 0 8px;text-transform:uppercase;letter-spacing:1.5px}
+.ab{display:flex;align-items:center;gap:11px;background:var(--bg2);border:var(--border);border-radius:var(--r);padding:12px 13px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;transition:border-color 0.15s}
+.ab:active{border-color:var(--gold);background:var(--gold-soft)}
+.aic{width:34px;height:34px;border-radius:9px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.at{flex:1;min-width:0}
+.atit{font-size:13px;font-weight:500;color:var(--text)}
+.ahi{font-size:10px;color:var(--text3);margin-top:1px}
+.arr{color:var(--gold);font-size:14px}
+.alert-c{background:#1a0808;border:1px solid #ff444422;border-radius:var(--r);padding:10px 13px;margin-bottom:9px;display:flex;align-items:center;gap:9px}
+.alert-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;animation:pulse 2s infinite}
+.alert-txt{font-size:11px;color:#ff9999;line-height:1.5}
+.oc{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:11px 12px;margin-bottom:7px}
+.ono{font-family:var(--fh);font-size:10px;color:var(--gold);font-weight:700;letter-spacing:0.5px}
+.ocl{font-size:13px;font-weight:500;color:var(--text);margin-top:2px}
+.om{font-size:10px;color:var(--text3);margin-top:2px}
+.sbdg{display:inline-block;padding:3px 8px;border-radius:5px;font-size:9px;font-weight:700;margin-top:5px;font-family:var(--fh);letter-spacing:0.3px}
+.s-ready{background:#44ff8818;color:#44ff88}
+.s-lab{background:#4488ff18;color:#88aaff}
+.s-qc{background:var(--gold-soft);color:var(--gold)}
+.s-rework{background:#ff444418;color:#ff8888}
+.s-ws{background:#ff880018;color:#ffaa44}
+
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.cal-mo{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--gold)}
+.cal-nb{background:none;border:var(--border);color:var(--gold);width:28px;height:28px;border-radius:var(--rs);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.cal-nb:active{background:var(--gold-soft)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:11px}
+.cal-dlbl{font-size:8px;color:var(--text4);text-align:center;padding:3px 0}
+.cal-day{min-height:34px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:3px 1px;cursor:pointer;border:1px solid transparent;transition:border-color 0.1s}
+.cal-day:active{border-color:var(--gold-dim)}
+.cal-day.today{background:var(--gold-soft);border-color:var(--gold-dim)}
+.cal-day.sel{background:var(--gold);border-color:var(--gold)}
+.cal-dn{font-size:11px;color:var(--text2);line-height:1}
+.cal-day.today .cal-dn{color:var(--gold);font-weight:700}
+.cal-day.sel .cal-dn{color:#111;font-weight:800}
+.cal-dot{width:5px;height:5px;border-radius:50%;margin-top:3px}
+.cd-red{background:var(--red)}.cd-yel{background:var(--gold)}.cd-grn{background:var(--green)}
+
+.rem-card{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:11px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:flex-start}
+.rem-date{background:var(--gold-soft);color:var(--gold);font-family:var(--fh);font-size:9px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap;flex-shrink:0;margin-top:2px;letter-spacing:0.3px}
+.rem-body{flex:1;min-width:0}
+.rem-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+.rem-meta{font-size:10px;color:var(--text3);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rbdg{padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700}
+.rhi{background:#ff444418;color:#ff8888}
+.rme{background:var(--gold-soft);color:var(--gold)}
+.rlo{background:#44ff8818;color:#44ff88}
+
+.dt-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.dt-hdtxt{font-family:var(--fh);font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.dt-count{font-size:10px;color:var(--text3)}
+.prog-bar{height:5px;background:var(--bg4);border-radius:3px;margin-bottom:13px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:var(--gold);transition:width 0.3s}
+.dt-card{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:11px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:flex-start}
+.dt-chk{width:21px;height:21px;border-radius:50%;border:2px solid var(--gold-dim);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;transition:all 0.15s}
+.dt-chk.done{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+.dt-body{flex:1;min-width:0}
+.dt-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+.dt-title.done{color:var(--text3);text-decoration:line-through}
+.dt-hi{font-size:9px;color:var(--text4);margin-top:1px}
+.dt-meta{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.emp-tag{background:var(--bg3);border:var(--border);color:var(--gold);padding:2px 8px;border-radius:20px;font-size:9px;font-family:var(--fh);letter-spacing:0.3px}
+.p-tag{padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700}
+.phi{background:#ff444418;color:#ff8888}
+.pme{background:var(--gold-soft);color:var(--gold)}
+.plo{background:#44ff8818;color:#44ff88}
+.dept-tag{font-size:9px;color:var(--text4)}
+
+.rpt-card{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:12px;margin-bottom:9px}
+.rpt-title{font-family:var(--fh);font-size:12px;font-weight:700;color:var(--gold);margin-bottom:9px;letter-spacing:0.5px}
+.rpt-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #FFD70008}
+.rpt-row:last-child{border:none}
+.rpt-key{font-size:11px;color:var(--text3)}
+.rpt-val{font-size:11px;font-weight:500;color:var(--text)}
+.rpt-val.g{color:var(--green)}.rpt-val.w{color:var(--gold)}.rpt-val.d{color:var(--red)}
+.rpt-pb{height:5px;background:var(--bg4);border-radius:3px;margin-top:7px;overflow:hidden}
+.rpt-pf{height:100%;border-radius:3px;background:var(--gold)}
+
+.fs{background:var(--bg2);border:var(--border);border-radius:var(--r);padding:13px;margin-bottom:9px}
+.fl{font-size:11px;color:var(--text2);margin-bottom:3px;display:block}
+.fhi{font-size:9px;color:var(--text4);margin-bottom:5px;display:block}
+.fi{width:100%;background:var(--bg);border:var(--border);border-radius:var(--rs);padding:9px 11px;color:var(--text);font-size:13px;outline:none}
+.fi:focus{border-color:var(--gold)}
+.fsel{width:100%;background:var(--bg);border:var(--border);border-radius:var(--rs);padding:9px 11px;color:var(--text);font-size:13px;outline:none;-webkit-appearance:none}
+.sub-btn{width:100%;background:var(--gold);color:#111;border:none;border-radius:var(--r);padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:7px;font-family:var(--fh);letter-spacing:1px;transition:opacity 0.15s}
+.sub-btn:active{opacity:0.85}
+.sub-btn.loading{opacity:0.6;pointer-events:none}
+.sw{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:24px}
+.sw-ic{width:68px;height:68px;border-radius:50%;background:var(--gold-soft);border:2px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:13px}
+.sw-title{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--gold);margin-bottom:6px;letter-spacing:1px}
+.sw-sub{font-size:12px;color:var(--text3);line-height:1.7}
+.empty{color:var(--text4);font-size:12px;text-align:center;padding:30px 0;font-style:italic}
+.divider{height:1px;background:var(--gold-soft);margin:10px 0}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="l-logo">⚗</div>
+  <div class="l-txt">THE ALCHEMIST</div>
+  <div class="l-sub" id="loader-msg">Loading...</div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen active" id="loginScreen">
+  <div class="lw">
+    <div class="l-login-logo">⚗</div>
+    <div class="l-title">THE ALCHEMIST</div>
+    <div class="l-sub">Select your department<br>अपना विभाग चुनें</div>
+    <div class="dept-grid" id="deptGrid">
+      <div class="dept-card" onclick="pickDept('reception',this)">
+        <div class="dept-ic">🏪</div><div class="dept-nm">Reception</div><div class="dept-hi">स्वागत</div>
+      </div>
+      <div class="dept-card" onclick="pickDept('lab',this)">
+        <div class="dept-ic">🧪</div><div class="dept-nm">Lab</div><div class="dept-hi">प्रयोगशाला</div>
+      </div>
+      <div class="dept-card" onclick="pickDept('packing',this)">
+        <div class="dept-ic">📦</div><div class="dept-nm">Packing & QC</div><div class="dept-hi">पैकिंग</div>
+      </div>
+      <div class="dept-card" onclick="pickDept('ws1',this)">
+        <div class="dept-ic">🔧</div><div class="dept-nm">Workstation 1</div><div class="dept-hi">वाइंडिंग</div>
+      </div>
+      <div class="dept-card" onclick="pickDept('ws2',this)">
+        <div class="dept-ic">🔩</div><div class="dept-nm">Workstation 2</div><div class="dept-hi">अनवाइंडिंग</div>
+      </div>
+      <div class="dept-card" onclick="pickDept('admin',this)">
+        <div class="dept-ic">⚙️</div><div class="dept-nm">Admin</div><div class="dept-hi">प्रबंधन</div>
+      </div>
+    </div>
+    <div class="pin-wrap" id="pinWrap">
+      <div class="pin-lbl" id="pinLbl">Enter PIN / पिन दर्ज करें</div>
+      <div class="pin-dots">
+        <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+      </div>
+      <div class="numpad">
+        <div class="num-btn" onclick="addPin('1')">1</div>
+        <div class="num-btn" onclick="addPin('2')">2</div>
+        <div class="num-btn" onclick="addPin('3')">3</div>
+        <div class="num-btn" onclick="addPin('4')">4</div>
+        <div class="num-btn" onclick="addPin('5')">5</div>
+        <div class="num-btn" onclick="addPin('6')">6</div>
+        <div class="num-btn" onclick="addPin('7')">7</div>
+        <div class="num-btn" onclick="addPin('8')">8</div>
+        <div class="num-btn" onclick="addPin('9')">9</div>
+        <div class="num-btn zero" onclick="addPin('0')">0</div>
+        <div class="num-btn del" onclick="delPin()">⌫</div>
+      </div>
+      <div class="pin-err" id="pinErr"></div>
+      <button class="back-link" onclick="resetLogin()">Back / वापस</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="mainScreen">
+  <div class="hdr">
+    <div class="hdr-logo">⚗</div>
+    <div class="hdr-info">
+      <div class="hdr-title" id="deptTitle">Reception</div>
+      <div class="hdr-sub" id="deptHindi">स्वागत विभाग</div>
+    </div>
+    <div class="sync-dot" id="syncDot" title="Data sync status"></div>
+    <button class="hdr-btn" onclick="refreshData()">↻</button>
+    <button class="hdr-btn" onclick="logout()" style="margin-left:4px">Logout</button>
+  </div>
+  <div class="content" id="tabContent"></div>
+  <div class="tabbar" id="tabBar"></div>
+</div>
+
+<!-- FORM SCREEN -->
+<div class="screen" id="formScreen">
+  <div class="hdr">
+    <div class="hdr-logo">⚗</div>
+    <div class="hdr-info">
+      <div class="hdr-title" id="formTitle">Form</div>
+      <div class="hdr-sub" id="formHindi"></div>
+    </div>
+    <button class="hdr-btn" onclick="closeForm()">← Back</button>
+  </div>
+  <div class="content" id="formContent"></div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const CFG = {
+  SHEET_ID: '1yyaay_3phyeHkwdpAifan7XQ16ZmrYqlOdawxoa9EwI',
+
+  // Paste your Apps Script Web App URL here after deploying:
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzxms_ss6FMTuVBJR0oAiFMLfwJkcbsCZidBtkroCdOfy4O7Fx4yZam5WjmjQkELCKz/exec',
+
+  PINS: {
+    reception: '1111',
+    lab:       '2222',
+    packing:   '3333',
+    ws1:       '4444',
+    ws2:       '5555',
+    admin:     '0000',
+  },
+
+  DEPT_INFO: {
+    reception: { title: 'Reception',    hindi: 'स्वागत विभाग' },
+    lab:       { title: 'Lab',          hindi: 'प्रयोगशाला विभाग' },
+    packing:   { title: 'Packing & QC', hindi: 'पैकिंग विभाग' },
+    ws1:       { title: 'Workstation 1',hindi: 'वाइंडिंग विभाग' },
+    ws2:       { title: 'Workstation 2',hindi: 'अनवाइंडिंग विभाग' },
+    admin:     { title: 'Admin',        hindi: 'प्रबंधन' },
+  },
+
+  // Tabs per department
+  FULL_TABS: [
+    { ic:'🏠', lb:'Home',     fn:'renderHome' },
+    { ic:'📋', lb:'Orders',   fn:'renderOrders' },
+    { ic:'📅', lb:'Calendar', fn:'renderCalendar' },
+    { ic:'✅', lb:'Tasks',    fn:'renderDailyTasks' },
+    { ic:'📊', lb:'Reports',  fn:'renderReports' },
+  ],
+  BASIC_TABS: [
+    { ic:'🏠', lb:'Home',   fn:'renderHome' },
+    { ic:'📋', lb:'Orders', fn:'renderOrders' },
+    { ic:'✅', lb:'Tasks',  fn:'renderDailyTasks' },
+  ],
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let dept = null, pin = '', activeTab = 0;
+let calMonth = new Date().getMonth(), calYear = new Date().getFullYear(), selDay = new Date().getDate();
+let tasksDone = {};
+let DATA = { orders: [], tasks: [], reminders: [], stats: {}, inventory: [], dailyTasks: [] };
+const NOW = new Date();
+
+// ============================================================
+// GOOGLE SHEETS DATA LAYER
+// ============================================================
+const SHEET_BASE = `https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=`;
+
+async function fetchSheet(sheetName) {
+  try {
+    const res = await fetch(SHEET_BASE + encodeURIComponent(sheetName));
+    const txt = await res.text();
+    const json = JSON.parse(txt.substring(47).slice(0, -2));
+    const cols = json.table.cols.map(c => c.label);
+    return json.table.rows
+      .filter(r => r.c && r.c.some(c => c && c.v !== null))
+      .map(r => Object.fromEntries(cols.map((c, i) => [c, r.c[i] ? r.c[i].v : ''])));
+  } catch(e) {
+    console.warn('Sheet fetch failed:', sheetName, e);
+    return [];
+  }
+}
+
+async function loadAllData() {
+  setSyncStatus('loading');
+  try {
+    const [joRows, taskRows, invRows, incRows, expRows] = await Promise.all([
+      fetchSheet('JOB_ORDERS'),
+      fetchSheet('TASKS'),
+      fetchSheet('INVENTORY_DB'),
+      fetchSheet('INCOME_DB'),
+      fetchSheet('EXPENSE_DB'),
+    ]);
+
+    // Orders
+    DATA.orders = joRows
+      .filter(r => r['JOB_ORDER_NO'] && r['CURRENT_STAGE'] !== 'Dispatched')
+      .map(r => ({
+        no:      r['JOB_ORDER_NO'] || '',
+        client:  r['CLIENT_NAME'] || '',
+        plating: r['PLATING_TYPE'] || '',
+        pieces:  r['PIECES_IN'] || '',
+        stage:   r['CURRENT_STAGE'] || '',
+        eta:     r['ETA_DATE'] ? fmtDate(new Date(r['ETA_DATE'])) : 'TBD',
+        dept:    r['CURRENT_STAGE'] || '',
+      }));
+
+    // Tasks (all — daily tasks from TASKS sheet)
+    DATA.dailyTasks = taskRows
+      .filter(r => r['TASK_ID'])
+      .map(r => ({
+        id:       r['TASK_ID'],
+        title:    r['TASK_TITLE'] || '',
+        hindi:    r['NOTES'] || '',
+        emp:      r['ASSIGNED_TO'] || 'All',
+        dept:     r['DEPARTMENT'] || 'All Departments',
+        priority: r['PRIORITY'] || 'Medium',
+        status:   r['STATUS'] || 'Pending',
+        due:      r['DUE_DATE'] ? new Date(r['DUE_DATE']) : NOW,
+        done:     r['STATUS'] === 'Done',
+      }));
+
+    // Reminders — future tasks from TASKS sheet
+    DATA.reminders = DATA.dailyTasks
+      .filter(t => new Date(t.due) > NOW)
+      .map(t => ({
+        id:       t.id,
+        title:    t.title,
+        date:     new Date(t.due),
+        type:     'Task',
+        priority: t.priority,
+        addedBy:  t.dept,
+      }));
+
+    // Inventory stock
+    const stockMap = {};
+    invRows.forEach(r => {
+      const item = r['ITEM_NAME'], qty = parseFloat(r['QUANTITY']) || 0, type = r['TRANSACTION_TYPE'];
+      if (!stockMap[item]) stockMap[item] = 0;
+      if (type === 'Purchased') stockMap[item] += qty;
+      if (type === 'Used')      stockMap[item] -= qty;
+    });
+    DATA.inventory = Object.entries(stockMap).map(([name, qty]) => ({ name, qty: Math.round(qty * 100) / 100 }));
+
+    // Stats
+    const mo = NOW.getMonth(), yr = NOW.getFullYear();
+    const moInc = incRows.filter(r => { const d = r['DATE'] ? new Date(r['DATE']) : null; return d && d.getMonth() === mo && d.getFullYear() === yr; });
+    const moExp = expRows.filter(r => { const d = r['DATE'] ? new Date(r['DATE']) : null; return d && d.getMonth() === mo && d.getFullYear() === yr; });
+    const income  = moInc.reduce((s,r) => s + (parseFloat(r['AMOUNT']) || 0), 0);
+    const expense = moExp.reduce((s,r) => s + (parseFloat(r['AMOUNT']) || 0), 0);
+    const profit  = income - expense;
+
+    DATA.stats = {
+      activeOrders:  DATA.orders.length,
+      readyDispatch: DATA.orders.filter(o => o.stage === 'Ready for Dispatch').length,
+      inRework:      DATA.orders.filter(o => o.stage === 'QC Failed — Rework').length,
+      labOrders:     DATA.orders.filter(o => o.stage.includes('Lab')).length,
+      qcPending:     DATA.orders.filter(o => o.stage === 'Packing & QC').length,
+      ws1Orders:     DATA.orders.filter(o => o.stage.includes('Workstation 1')).length,
+      ws2Orders:     DATA.orders.filter(o => o.stage.includes('Workstation 2')).length,
+      income, expense, profit,
+      margin: income > 0 ? ((profit / income) * 100).toFixed(1) : '0',
+      pendingTasks:  DATA.dailyTasks.filter(t => t.status !== 'Done').length,
+      lowStock:      DATA.inventory.filter(i => i.qty <= 10),
+    };
+
+    setSyncStatus('live');
+    return true;
+  } catch(e) {
+    console.error('Data load error:', e);
+    setSyncStatus('error');
+    return false;
+  }
+}
+
+async function submitData(action, data) {
+  if (!CFG.SCRIPT_URL || CFG.SCRIPT_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
+    console.log('Demo mode — would submit:', action, data);
+    return { success: true, demo: true };
+  }
+  try {
+    const res = await fetch(CFG.SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action, data, dept }),
+    });
+    return await res.json();
+  } catch(e) {
+    return { success: false, error: e.message };
+  }
+}
+
+function setSyncStatus(s) {
+  const dot = document.getElementById('syncDot');
+  if (!dot) return;
+  dot.className = 'sync-dot' + (s === 'live' ? ' live' : '');
+  dot.title = s === 'live' ? 'Live data' : s === 'loading' ? 'Syncing...' : 'Offline';
+}
+
+async function refreshData() {
+  setSyncStatus('loading');
+  await loadAllData();
+  renderTab(activeTab);
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtDate(d) {
+  if (!d || isNaN(d)) return '';
+  const ms = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate() + ' ' + ms[d.getMonth()];
+}
+function fmtRs(n) {
+  if (!n && n !== 0) return '—';
+  if (n >= 100000) return '₹' + (n/100000).toFixed(1) + 'L';
+  if (n >= 1000)   return '₹' + (n/1000).toFixed(1) + 'K';
+  return '₹' + Math.round(n);
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function pickDept(d, el) {
+  dept = d; pin = '';
+  document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('deptGrid').style.display = 'none';
+  document.getElementById('pinWrap').style.display = 'flex';
+  const names = { reception:'Reception', lab:'Lab', packing:'Packing & QC', ws1:'Workstation 1', ws2:'Workstation 2', admin:'Admin' };
+  document.getElementById('pinLbl').textContent = names[d] + ' — Enter PIN';
+  updateDots();
+}
+
+function resetLogin() {
+  dept = null; pin = '';
+  document.getElementById('deptGrid').style.display = 'grid';
+  document.getElementById('pinWrap').style.display = 'none';
+  document.getElementById('pinErr').textContent = '';
+  document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('sel'));
+  updateDots();
+}
+
+function addPin(n) { if (pin.length >= 4) return; pin += n; updateDots(); if (pin.length === 4) setTimeout(checkPin, 180); }
+function delPin()  { pin = pin.slice(0, -1); updateDots(); document.getElementById('pinErr').textContent = ''; }
+function updateDots() { for (let i = 0; i < 4; i++) document.getElementById('pd' + i).classList.toggle('on', i < pin.length); }
+
+function checkPin() {
+  if (pin === CFG.PINS[dept]) {
+    document.getElementById('pinErr').textContent = '';
+    const info = CFG.DEPT_INFO[dept];
+    document.getElementById('deptTitle').textContent = info.title;
+    document.getElementById('deptHindi').textContent = info.hindi;
+    buildTabBar();
+    activeTab = 0;
+    showScreen('mainScreen');
+    loadAllData().then(() => renderTab(0));
+  } else {
+    document.getElementById('pinErr').textContent = '✗  Incorrect PIN / गलत PIN';
+    pin = ''; updateDots();
+  }
+}
+
+function logout() { dept = null; pin = ''; resetLogin(); showScreen('loginScreen'); }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function getTabs() { return ['reception','admin'].includes(dept) ? CFG.FULL_TABS : CFG.BASIC_TABS; }
+
+function buildTabBar() {
+  const tabs = getTabs();
+  document.getElementById('tabBar').innerHTML = tabs.map((t, i) =>
+    `<button class="tab${i===0?' on':''}" id="tb${i}" onclick="renderTab(${i})">
+      <div class="tab-ic">${t.ic}</div>
+      <div class="tab-lb">${t.lb}</div>
+    </button>`
+  ).join('');
+}
+
+function renderTab(idx) {
+  activeTab = idx;
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('on', i === idx));
+  window[getTabs()[idx].fn]();
+}
+
+// ============================================================
+// HOME TAB
+// ============================================================
+function renderHome() {
+  let h = '';
+  const s = DATA.stats;
+  const low = s.lowStock || [];
+
+  if (dept === 'reception') {
+    h += statGrid([[fmtRs(s.income)||'—','Income','आय'],[s.activeOrders||'—','Active Orders','सक्रिय ऑर्डर'],[s.readyDispatch||'—','Ready','तैयार'],[s.pendingTasks||'—','Tasks Pending','बाकी कार्य']]);
+    if (low.length) h += alertCard(`Low Stock: ${low.map(i=>i.name).join(', ')} / कम स्टॉक`);
+    h += `<div class="sec">Quick Actions / त्वरित कार्य</div>`;
+    h += actBtn('📋','New Job Order','नया जॉब ऑर्डर','jobOrder');
+    h += actBtn('💰','Record Payment','भुगतान दर्ज करें','payment');
+    h += actBtn('🚚','Mark as Dispatched','डिस्पैच करें','dispatch');
+  } else if (dept === 'lab') {
+    h += statGrid([[s.labOrders||'—','In Lab','लैब में'],[s.inRework||'—','Rework','रीवर्क'],[s.pendingTasks||'—','Tasks','कार्य'],[low.length||'—','Low Stock','कम स्टॉक']]);
+    if (low.length) h += alertCard(`Low Stock: ${low.map(i=>i.name+' '+i.qty).join(', ')}`);
+    h += `<div class="sec">Quick Actions / त्वरित कार्य</div>`;
+    h += actBtn('🧪','Log Metals & Chemicals','उपयोग दर्ज करें','labEntry');
+    h += actBtn('🔄','Update Job Stage','स्टेज अपडेट करें','stageUpdate');
+  } else if (dept === 'packing') {
+    h += statGrid([[s.qcPending||'—','Awaiting QC','QC बाकी'],[s.inRework||'—','Rework','रीवर्क'],[s.readyDispatch||'—','Ready','तैयार'],[s.pendingTasks||'—','Tasks','कार्य']]);
+    h += `<div class="sec">Quick Actions / त्वरित कार्य</div>`;
+    h += actBtn('✅','Submit QC Check','QC जांच दर्ज करें','qcForm');
+    h += actBtn('📦','Mark as Packed','पैक दर्ज करें','packed');
+  } else if (dept === 'ws1') {
+    h += statGrid([[s.ws1Orders||'—','To Wind','वाइंड करना है'],['—','Completed','पूर्ण'],['—','Pending','बाकी'],[s.pendingTasks||'—','Tasks','कार्य']]);
+    h += `<div class="sec">Quick Actions / त्वरित कार्य</div>`;
+    h += actBtn('🔧','Log Winding Complete','वाइंडिंग पूर्ण दर्ज करें','windingDone');
+    h += actBtn('🔄','Update Job Stage','स्टेज अपडेट करें','stageUpdate');
+  } else if (dept === 'ws2') {
+    h += statGrid([[s.ws2Orders||'—','To Unwind','अनवाइंड करना है'],['—','Completed','पूर्ण'],['—','Pending','बाकी'],[s.pendingTasks||'—','Tasks','कार्य']]);
+    h += `<div class="sec">Quick Actions / त्वरित कार्य</div>`;
+    h += actBtn('🔩','Log Unwinding Complete','अनवाइंडिंग पूर्ण दर्ज करें','unwindingDone');
+    h += actBtn('🔄','Update Job Stage','स्टेज अपडेट करें','stageUpdate');
+  } else {
+    h += statGrid([[fmtRs(s.income)||'—','Income','आय'],[fmtRs(s.expense)||'—','Expense','खर्च'],[fmtRs(s.profit)||'—','Profit','लाभ'],[s.margin+'%'||'—','Margin','मार्जिन']]);
+    if (low.length) h += alertCard(`Low Stock Alert: ${low.map(i=>i.name+' ('+i.qty+')').join(', ')}`);
+    h += `<div class="sec">Quick Actions / त्वरित कार्य</div>`;
+    h += actBtn('💸','Log Expense','खर्च दर्ज करें','expense');
+    h += actBtn('📋','Assign Task','कार्य सौंपें','taskForm');
+    h += actBtn('🗂️','Add Master Data','मास्टर डेटा','masterData');
+    h += actBtn('📦','Log Inventory Purchase','इन्वेंटरी खरीद','inventoryP');
+  }
+  document.getElementById('tabContent').innerHTML = h;
+}
+
+function statGrid(items) {
+  return '<div class="sg">' + items.map(([v,l,h]) =>
+    `<div class="sc"><div class="sv">${v}</div><div class="sl">${l}</div><div class="shi">${h}</div></div>`
+  ).join('') + '</div>';
+}
+function actBtn(ic, title, hindi, form) {
+  return `<button class="ab" onclick="openForm('${form}')"><div class="aic">${ic}</div><div class="at"><div class="atit">${title}</div><div class="ahi">${hindi}</div></div><div class="arr">›</div></button>`;
+}
+function alertCard(txt) {
+  return `<div class="alert-c"><div class="alert-dot"></div><div class="alert-txt">${txt}</div></div>`;
+}
+
+// ============================================================
+// ORDERS TAB
+// ============================================================
+function renderOrders() {
+  let orders = DATA.orders;
+  if (dept === 'lab')     orders = orders.filter(o => o.stage.includes('Lab'));
+  else if (dept === 'packing') orders = orders.filter(o => ['Packing & QC','QC Passed','QC Failed — Rework','Ready for Dispatch'].some(s => o.stage.includes(s)));
+  else if (dept === 'ws1') orders = orders.filter(o => o.stage.includes('Workstation 1'));
+  else if (dept === 'ws2') orders = orders.filter(o => o.stage.includes('Workstation 2'));
+
+  let h = `<div class="sec">Active Orders / सक्रिय ऑर्डर (${orders.length})</div>`;
+  if (!orders.length) {
+    h += `<div class="empty">No active orders in your queue<br>कोई ऑर्डर नहीं</div>`;
+  } else {
+    h += orders.map(o => {
+      const sc = o.stage.includes('Ready') ? 's-ready' : o.stage.includes('Lab') ? 's-lab' : o.stage.includes('Rework') ? 's-rework' : o.stage.includes('Workstation') ? 's-ws' : 's-qc';
+      return `<div class="oc">
+        <div class="ono">${o.no}</div>
+        <div class="ocl">${o.client} — ${o.plating}</div>
+        <div class="om">${o.pieces} pcs · ETA: ${o.eta}</div>
+        <div class="sbdg ${sc}">${o.stage}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('tabContent').innerHTML = h;
+}
+
+// ============================================================
+// CALENDAR TAB (Reception & Admin only)
+// ============================================================
+function renderCalendar() {
+  const canAdd = ['reception','admin'].includes(dept);
+  const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const dim = new Date(calYear, calMonth + 1, 0).getDate();
+
+  const rmap = {};
+  DATA.reminders.forEach(r => {
+    const d = new Date(r.date);
+    if (d.getMonth() === calMonth && d.getFullYear() === calYear) {
+      const k = d.getDate();
+      if (!rmap[k]) rmap[k] = [];
+      rmap[k].push(r);
+    }
+  });
+
+  let h = `<div class="cal-nav">
+    <button class="cal-nb" onclick="changeMonth(-1)">‹</button>
+    <div class="cal-mo">${MN[calMonth]} ${calYear}</div>
+    <button class="cal-nb" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="cal-grid">
+    ${DAYS.map(d => `<div class="cal-dlbl">${d}</div>`).join('')}
+    ${Array(first).fill('<div></div>').join('')}`;
+
+  for (let d = 1; d <= dim; d++) {
+    const isToday = d === NOW.getDate() && calMonth === NOW.getMonth() && calYear === NOW.getFullYear();
+    const isSel   = d === selDay;
+    const rs = rmap[d] || [];
+    const hiP = rs.some(r => r.priority === 'High');
+    h += `<div class="cal-day${isToday?' today':''}${isSel&&!isToday?' sel':''}" onclick="pickDay(${d})">
+      <div class="cal-dn">${d}</div>
+      ${rs.length ? `<div class="cal-dot ${hiP?'cd-red':'cd-yel'}"></div>` : ''}
+    </div>`;
+  }
+  h += `</div>`;
+
+  const selRems = DATA.reminders.filter(r => {
+    const d = new Date(r.date);
+    return d.getDate() === selDay && d.getMonth() === calMonth && d.getFullYear() === calYear;
+  });
+
+  h += `<div class="sec">${selDay} ${MN[calMonth]} — Reminders / रिमाइंडर</div>`;
+  if (selRems.length) {
+    h += selRems.map(r => remCard(r)).join('');
+  } else {
+    h += `<div class="empty">No reminders for this date</div>`;
+  }
+
+  const upcoming = DATA.reminders
+    .filter(r => new Date(r.date) > NOW)
+    .sort((a,b) => new Date(a.date) - new Date(b.date))
+    .slice(0, 5);
+
+  if (upcoming.length) {
+    h += `<div class="sec">Upcoming / आगामी</div>`;
+    h += upcoming.map(r => remCard(r)).join('');
+  }
+
+  if (canAdd) {
+    h += `<div class="sec">Add / जोड़ें</div>`;
+    h += actBtn('➕', 'Add Reminder / Follow-up', 'रिमाइंडर / फॉलो-अप जोड़ें', 'addReminder');
+  }
+
+  document.getElementById('tabContent').innerHTML = h;
+}
+
+function remCard(r) {
+  const pc = r.priority === 'High' ? 'rhi' : r.priority === 'Medium' ? 'rme' : 'rlo';
+  return `<div class="rem-card">
+    <div class="rem-date">${fmtDate(new Date(r.date))}</div>
+    <div class="rem-body">
+      <div class="rem-title">${r.title}</div>
+      <div class="rem-meta">
+        <span class="rbdg ${pc}">${r.priority}</span>
+        <span>${r.type}</span>
+        ${r.addedBy ? `<span>· ${r.addedBy}</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function changeMonth(d) { calMonth += d; if (calMonth > 11) { calMonth = 0; calYear++; } if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
+function pickDay(d) { selDay = d; renderCalendar(); }
+
+// ============================================================
+// DAILY TASKS TAB
+// ============================================================
+function renderDailyTasks() {
+  const isAdmin = dept === 'admin';
+  const dname = CFG.DEPT_INFO[dept].title;
+
+  let myTasks = isAdmin
+    ? DATA.dailyTasks
+    : DATA.dailyTasks.filter(t => t.dept === dname || t.dept === 'All Departments');
+
+  myTasks = myTasks.map(t => ({ ...t, done: tasksDone[t.id] !== undefined ? tasksDone[t.id] : t.done }));
+
+  const todayTasks = myTasks.filter(t => {
+    const d = new Date(t.due); const td = new Date();
+    return d.getDate() === td.getDate() && d.getMonth() === td.getMonth() && d.getFullYear() === td.getFullYear();
+  });
+
+  const pending   = todayTasks.filter(t => !t.done);
+  const completed = todayTasks.filter(t => t.done);
+  const pct = todayTasks.length ? Math.round((completed.length / todayTasks.length) * 100) : 0;
+
+  let h = `<div class="dt-hd">
+    <div class="dt-hdtxt">Today's Tasks / आज के कार्य</div>
+    <div class="dt-count">${completed.length}/${todayTasks.length} done</div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+
+  if (['reception','admin'].includes(dept)) {
+    h += actBtn('➕', 'Assign New Task', 'नया कार्य सौंपें', 'taskForm');
+  }
+
+  if (pending.length) {
+    h += `<div class="sec">Pending / बाकी (${pending.length})</div>`;
+    h += pending.map(t => dtCard(t)).join('');
+  }
+  if (completed.length) {
+    h += `<div class="sec" style="color:var(--green)">Completed / पूर्ण (${completed.length})</div>`;
+    h += completed.map(t => dtCard(t)).join('');
+  }
+  if (!todayTasks.length) {
+    h += `<div class="empty" style="margin-top:30px">No tasks assigned for today<br>आज कोई कार्य नहीं</div>`;
+  }
+
+  document.getElementById('tabContent').innerHTML = h;
+}
+
+function dtCard(t) {
+  const pc = t.priority === 'High' ? 'phi' : t.priority === 'Medium' ? 'pme' : 'plo';
+  const dn = t.done;
+  return `<div class="dt-card">
+    <div class="dt-chk${dn?' done':''}" onclick="toggleTask('${t.id}')">${dn?'✓':''}</div>
+    <div class="dt-body">
+      <div class="dt-title${dn?' done':''}">${t.title}</div>
+      ${t.hindi ? `<div class="dt-hi">${t.hindi}</div>` : ''}
+      <div class="dt-meta">
+        <span class="emp-tag">👤 ${t.emp||'All'}</span>
+        <span class="p-tag ${pc}">${t.priority}</span>
+        <span class="dept-tag">${t.dept}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleTask(id) {
+  const t = DATA.dailyTasks.find(x => x.id === id);
+  if (t) {
+    const newDone = tasksDone[id] !== undefined ? !tasksDone[id] : !t.done;
+    tasksDone[id] = newDone;
+    submitData('updateTaskStatus', { taskId: id, status: newDone ? 'Done' : 'Pending' });
+  }
+  renderDailyTasks();
+}
+
+// ============================================================
+// REPORTS TAB
+// ============================================================
+function renderReports() {
+  const isAdmin = dept === 'admin';
+  const s = DATA.stats;
+  const stageCounts = {};
+  DATA.orders.forEach(o => { stageCounts[o.stage] = (stageCounts[o.stage] || 0) + 1; });
+
+  let h = `<div class="rpt-card">
+    <div class="rpt-title">📦 Job Order Pipeline</div>
+    ${Object.entries(stageCounts).map(([st,c]) => `<div class="rpt-row"><div class="rpt-key">${st}</div><div class="rpt-val w">${c}</div></div>`).join('')}
+    ${!DATA.orders.length ? '<div class="empty">No active orders</div>' : ''}
+  </div>`;
+
+  h += `<div class="rpt-card">
+    <div class="rpt-title">📊 Order Summary</div>
+    <div class="rpt-row"><div class="rpt-key">Total Active</div><div class="rpt-val">${s.activeOrders||0}</div></div>
+    <div class="rpt-row"><div class="rpt-key">Ready for Dispatch</div><div class="rpt-val g">${s.readyDispatch||0}</div></div>
+    <div class="rpt-row"><div class="rpt-key">QC Failed / Rework</div><div class="rpt-val d">${s.inRework||0}</div></div>
+    <div class="rpt-row"><div class="rpt-key">In Lab</div><div class="rpt-val">${s.labOrders||0}</div></div>
+    <div class="rpt-row"><div class="rpt-key">Pending QC</div><div class="rpt-val w">${s.qcPending||0}</div></div>
+  </div>`;
+
+  if (isAdmin) {
+    const margin = parseFloat(s.margin) || 0;
+    h += `<div class="rpt-card">
+      <div class="rpt-title">💰 Financial — This Month</div>
+      <div class="rpt-row"><div class="rpt-key">Total Income</div><div class="rpt-val g">${fmtRs(s.income)}</div></div>
+      <div class="rpt-row"><div class="rpt-key">Total Expense</div><div class="rpt-val w">${fmtRs(s.expense)}</div></div>
+      <div class="rpt-row"><div class="rpt-key">Net Profit</div><div class="rpt-val ${(s.profit||0)>=0?'g':'d'}">${fmtRs(s.profit)}</div></div>
+      <div class="rpt-row"><div class="rpt-key">Profit Margin</div><div class="rpt-val ${margin>=40?'g':margin>=20?'w':'d'}">${margin}%</div></div>
+      <div class="rpt-pb"><div class="rpt-pf" style="width:${Math.min(margin,100)}%"></div></div>
+    </div>`;
+
+    const low = s.lowStock || [];
+    h += `<div class="rpt-card">
+      <div class="rpt-title">📦 Inventory Alerts</div>
+      ${low.length
+        ? low.map(i => `<div class="rpt-row"><div class="rpt-key">${i.name}</div><div class="rpt-val d">${i.qty} (Low)</div></div>`).join('')
+        : '<div class="rpt-row"><div class="rpt-key">All stock levels OK</div><div class="rpt-val g">✓</div></div>'}
+    </div>`;
+
+    const total = DATA.dailyTasks.length;
+    const done  = DATA.dailyTasks.filter(t => t.done || tasksDone[t.id]).length;
+    const pct   = total ? Math.round((done/total)*100) : 0;
+    h += `<div class="rpt-card">
+      <div class="rpt-title">✅ Task Summary — All Departments</div>
+      <div class="rpt-row"><div class="rpt-key">Total Tasks</div><div class="rpt-val">${total}</div></div>
+      <div class="rpt-row"><div class="rpt-key">Completed</div><div class="rpt-val g">${done}</div></div>
+      <div class="rpt-row"><div class="rpt-key">Pending</div><div class="rpt-val w">${total - done}</div></div>
+      <div class="rpt-pb"><div class="rpt-pf" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+
+  h += '<div style="height:10px"></div>';
+  document.getElementById('tabContent').innerHTML = h;
+}
+
+// ============================================================
+// FORMS
+// ============================================================
+const FORMS = {
+  jobOrder: { title:'New Job Order', hindi:'नया जॉब ऑर्डर', fields:[
+    {l:'Client Name',h:'ग्राहक का नाम',t:'text',p:'Enter client name',k:'clientName'},
+    {l:'Client Type',h:'ग्राहक प्रकार',t:'sel',o:['Account','Cash'],k:'clientType'},
+    {l:'Invoice Number',h:'इनवॉइस नंबर',t:'text',p:'e.g. 1234',k:'invoiceNo'},
+    {l:'Base Metal',h:'आधार धातु',t:'sel',o:['Brass','Copper','Bronze','Silver','Gold','Mixed'],k:'baseMetal'},
+    {l:'Plating Type',h:'प्लेटिंग प्रकार',t:'sel',o:['Gold (Flash)','Gold (Micro)','Gold (Fine)','Rose Gold','Silver','Rhodium','White Bronze','Nickel-free','2-Tone','3-Tone'],k:'platingType'},
+    {l:'Number of Pieces',h:'टुकड़ों की संख्या',t:'number',p:'0',k:'pieces'},
+    {l:'Weight (grams)',h:'वजन (ग्राम)',t:'number',p:'0',k:'weight'},
+    {l:'Rate Type',h:'दर प्रकार',t:'sel',o:['Per Piece','Per Gram','Mixed'],k:'rateType'},
+    {l:'Rate (₹)',h:'दर (₹)',t:'number',p:'0',k:'rate'},
+    {l:'Expected Delivery',h:'अपेक्षित डिलीवरी',t:'date',p:'',k:'eta'},
+    {l:'Special Instructions',h:'विशेष निर्देश',t:'area',p:'Any requirements...',k:'instructions'},
+    {l:'Received By',h:'प्राप्त किया',t:'text',p:'Your name',k:'receivedBy'},
+  ]},
+  payment: { title:'Record Payment', hindi:'भुगतान दर्ज करें', fields:[
+    {l:'Client Name',h:'ग्राहक का नाम',t:'text',p:'Client name',k:'clientName'},
+    {l:'Invoice Number',h:'इनवॉइस नंबर',t:'text',p:'e.g. 1234',k:'invoiceNo'},
+    {l:'Job Order No (if known)',h:'जॉब ऑर्डर नंबर',t:'text',p:'Optional',k:'jobOrderNo'},
+    {l:'Amount (₹)',h:'राशि (₹)',t:'number',p:'0',k:'amount'},
+    {l:'Payment Mode',h:'भुगतान का तरीका',t:'sel',o:['Cash','UPI','Bank Transfer (NEFT/RTGS)','Cheque','Credit (Pay later)'],k:'paymentMode'},
+    {l:'Bank Account',h:'बैंक खाता',t:'text',p:'e.g. HDFC Current',k:'bankAccount'},
+    {l:'Reference / UTR No',h:'संदर्भ नंबर',t:'text',p:'For bank/UPI',k:'referenceNo'},
+    {l:'Transaction Type',h:'लेनदेन प्रकार',t:'sel',o:['Deposit','Withdrawal','Transfer'],k:'transactionType'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  dispatch: { title:'Mark as Dispatched', hindi:'डिस्पैच करें', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'Dispatched To',h:'किसे भेजा',t:'text',p:'Client name',k:'dispatchedTo'},
+    {l:'Pieces Dispatched',h:'भेजे गए टुकड़े',t:'number',p:'0',k:'pieces'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  labEntry: { title:'Log Metals & Chemicals', hindi:'धातु और रसायन दर्ज करें', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'Current Stage',h:'वर्तमान चरण',t:'sel',o:['Lab — Copper Plating','Lab — Nickel Plating','Lab — Final Plating','Lab — Complete'],k:'stage'},
+    {l:'Gold (GPC) — GMS',h:'सोना (ग्राम)',t:'number',p:'0',k:'goldGms'},
+    {l:'Silver (SPC) — GMS',h:'चांदी (ग्राम)',t:'number',p:'0',k:'silverGms'},
+    {l:'Rhodium — ML',h:'रोडियम (ML) — 6=2g',t:'number',p:'0',k:'rhodiumMl'},
+    {l:'White Bronze — GMS',h:'व्हाइट ब्रोंज़ (ग्राम)',t:'number',p:'0',k:'whiteBronzeGms'},
+    {l:'Nickel Anode — KG',h:'निकेल एनोड (KG)',t:'number',p:'0',k:'nickelKg'},
+    {l:'Copper Anode — KG',h:'कॉपर एनोड (KG)',t:'number',p:'0',k:'copperKg'},
+    {l:'Copper Wire — GMS',h:'कॉपर तार (ग्राम)',t:'number',p:'0',k:'wireGms'},
+    {l:'K20 — GMS',h:'K20 (ग्राम)',t:'number',p:'0',k:'k20Gms'},
+    {l:'KCN — GMS',h:'KCN (ग्राम)',t:'number',p:'0',k:'kcnGms'},
+    {l:'Lacquer — ML',h:'लैकर (ML)',t:'number',p:'0',k:'lacquerMl'},
+    {l:'Lab Operator Name',h:'ऑपरेटर का नाम',t:'text',p:'Your name',k:'operatorName'},
+    {l:'Notes / Issues',h:'नोट्स / समस्या',t:'area',p:'Any observations...',k:'notes'},
+  ]},
+  stageUpdate: { title:'Update Job Stage', hindi:'स्टेज अपडेट करें', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'New Stage',h:'नया चरण',t:'sel',o:['Cleaning','Pre-Treatment Done','Workstation 1 — Winding','Lab — Copper Plating','Lab — Nickel Plating','Lab — Final Plating','Lacquer Department','Workstation 2 — Unwinding','Packing & QC','QC Passed','Ready for Dispatch','Dispatched'],k:'newStage'},
+    {l:'Updated By',h:'अपडेट किया',t:'text',p:'Your name',k:'updatedBy'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  windingDone: { title:'Winding Complete', hindi:'वाइंडिंग पूर्ण', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'Pieces Wound',h:'वाइंड किए टुकड़े',t:'number',p:'0',k:'pieces'},
+    {l:'Wire Used (GMS)',h:'तार उपयोग (ग्राम)',t:'number',p:'0',k:'wireGms'},
+    {l:'Done By',h:'किया गया',t:'text',p:'Your name',k:'doneBy'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  unwindingDone: { title:'Unwinding Complete', hindi:'अनवाइंडिंग पूर्ण', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'Pieces Unwound',h:'अनवाइंड किए टुकड़े',t:'number',p:'0',k:'pieces'},
+    {l:'Done By',h:'किया गया',t:'text',p:'Your name',k:'doneBy'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  qcForm: { title:'QC Check', hindi:'गुणवत्ता जांच', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'Original Piece Count',h:'मूल टुकड़े',t:'number',p:'0',k:'originalPcs'},
+    {l:'Actual Piece Count',h:'वास्तविक टुकड़े',t:'number',p:'0',k:'actualPcs'},
+    {l:'QC Status',h:'QC स्थिति',t:'sel',o:['Passed','Failed','Passed with minor issues'],k:'qcStatus'},
+    {l:'Issue Type (if failed)',h:'समस्या प्रकार',t:'sel',o:['None','Wrong finish','Piece count mismatch','Damage','Colour mismatch','Client rejection'],k:'qcIssue'},
+    {l:'QC Notes',h:'QC नोट्स',t:'area',p:'Describe any issues...',k:'qcNotes'},
+    {l:'Packing Status',h:'पैकिंग स्थिति',t:'sel',o:['Packed','Partially Packed','Pending'],k:'packingStatus'},
+    {l:'Packed By',h:'पैक किया',t:'text',p:'Your name',k:'packedBy'},
+  ]},
+  packed: { title:'Mark as Packed', hindi:'पैक दर्ज करें', fields:[
+    {l:'Job Order Number',h:'जॉब ऑर्डर नंबर',t:'text',p:'AC-XXXX-XXXXXX',k:'jobOrderNo'},
+    {l:'Packed By',h:'पैक किया',t:'text',p:'Your name',k:'packedBy'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  expense: { title:'Log Expense', hindi:'खर्च दर्ज करें', fields:[
+    {l:'Date',h:'तारीख',t:'date',p:'',k:'date'},
+    {l:'Expense Type',h:'खर्च प्रकार',t:'sel',o:['Metals','Chemicals','Salary','Food','Stationary','Machine','Electricity','Misc'],k:'expenseType'},
+    {l:'Details',h:'विवरण',t:'text',p:'What was purchased/paid',k:'details'},
+    {l:'Amount (₹)',h:'राशि (₹)',t:'number',p:'0',k:'amount'},
+    {l:'Vendor / Paid To',h:'विक्रेता',t:'text',p:'Name',k:'vendor'},
+    {l:'Payment Mode',h:'भुगतान का तरीका',t:'sel',o:['Cash','UPI','Bank Transfer (NEFT/RTGS)','Cheque'],k:'paymentMode'},
+    {l:'Bank Account',h:'बैंक खाता',t:'text',p:'Nickname if paid via bank',k:'bankAccount'},
+    {l:'Invoice Number',h:'इनवॉइस नंबर',t:'text',p:'Optional',k:'invoiceNo'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  taskForm: { title:'Assign Daily Task', hindi:'दैनिक कार्य सौंपें', fields:[
+    {l:'Task Title',h:'कार्य शीर्षक',t:'text',p:'What needs to be done?',k:'taskTitle'},
+    {l:'Task in Hindi (optional)',h:'हिंदी में कार्य',t:'text',p:'काम का विवरण',k:'taskHindi'},
+    {l:'Assign to Department',h:'विभाग',t:'sel',o:['Reception','Lab','Workstation 1','Workstation 2','Lacquer','Packing & QC','Management','All Departments'],k:'department'},
+    {l:'Assign to Employee',h:'कर्मचारी',t:'text',p:'Employee name',k:'assignee'},
+    {l:'Priority',h:'प्राथमिकता',t:'sel',o:['High','Medium','Low'],k:'priority'},
+    {l:'Due Date',h:'नियत तारीख',t:'date',p:'',k:'dueDate'},
+    {l:'Description',h:'विवरण',t:'area',p:'More details...',k:'description'},
+    {l:'Created By',h:'बनाया गया',t:'text',p:'Your name',k:'createdBy'},
+  ]},
+  addReminder: { title:'Add Reminder / Follow-up', hindi:'रिमाइंडर / फॉलो-अप जोड़ें', fields:[
+    {l:'Title',h:'शीर्षक',t:'text',p:'What to remember?',k:'title'},
+    {l:'Date',h:'तारीख',t:'date',p:'',k:'date'},
+    {l:'Type',h:'प्रकार',t:'sel',o:['Reminder','Follow-up','Meeting','Payment Due','Client Follow-up','Other'],k:'type'},
+    {l:'Priority',h:'प्राथमिकता',t:'sel',o:['High','Medium','Low'],k:'priority'},
+    {l:'Client / Person (if applicable)',h:'ग्राहक / व्यक्ति',t:'text',p:'Optional',k:'person'},
+    {l:'Notes',h:'नोट्स',t:'area',p:'Additional details...',k:'notes'},
+  ]},
+  masterData: { title:'Add Master Data', hindi:'मास्टर डेटा जोड़ें', fields:[
+    {l:'Data Type',h:'डेटा प्रकार',t:'sel',o:['Client','Vendor','Chemical','Metal','Expense Type','Employee','Bank Account','Plating Type & Rate'],k:'dataType'},
+    {l:'Name / Title',h:'नाम',t:'text',p:'Enter name',k:'name'},
+    {l:'Unit (if applicable)',h:'इकाई',t:'sel',o:['GMS','ML','KG','LTR','PCS','N/A'],k:'unit'},
+    {l:'Contact / Details',h:'संपर्क / विवरण',t:'text',p:'Phone, address, rate',k:'details'},
+    {l:'Reorder Level (inventory)',h:'री-ऑर्डर स्तर',t:'number',p:'0',k:'reorderLevel'},
+    {l:'Notes',h:'नोट्स',t:'text',p:'Optional',k:'notes'},
+  ]},
+  inventoryP: { title:'Log Inventory Purchase', hindi:'इन्वेंटरी खरीद दर्ज करें', fields:[
+    {l:'Item Name',h:'वस्तु का नाम',t:'text',p:'e.g. Rhodium, K20',k:'itemName'},
+    {l:'Item Type',h:'वस्तु प्रकार',t:'sel',o:['Metal','Chemical'],k:'itemType'},
+    {l:'Quantity Purchased',h:'खरीदी गई मात्रा',t:'number',p:'0',k:'quantity'},
+    {l:'Unit',h:'इकाई',t:'sel',o:['GMS','ML','KG','LTR'],k:'unit'},
+    {l:'Vendor / Supplier',h:'विक्रेता',t:'text',p:'Supplier name',k:'vendor'},
+    {l:'Rate per Unit (₹)',h:'प्रति इकाई दर (₹)',t:'number',p:'0',k:'ratePerUnit'},
+    {l:'Purchase Date',h:'खरीद की तारीख',t:'date',p:'',k:'purchaseDate'},
+    {l:'Invoice Number',h:'इनवॉइस नंबर',t:'text',p:'Optional',k:'invoiceNo'},
+  ]},
+};
+
+function openForm(key) {
+  const fm = FORMS[key];
+  if (!fm) { showComingSoon(key); return; }
+  document.getElementById('formTitle').textContent = fm.title;
+  document.getElementById('formHindi').textContent = fm.hindi;
+  let h = fm.fields.map((f, i) => {
+    let inp = '';
+    if (f.t === 'sel') {
+      inp = `<select class="fsel" id="ff${i}">${f.o.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    } else if (f.t === 'area') {
+      inp = `<textarea class="fi" id="ff${i}" rows="3" placeholder="${f.p||''}" style="resize:none"></textarea>`;
+    } else {
+      inp = `<input class="fi" id="ff${i}" type="${f.t}" placeholder="${f.p||''}">`;
+    }
+    return `<div class="fs"><label class="fl">${f.l}</label><span class="fhi">${f.h}</span>${inp}</div>`;
+  }).join('');
+  h += `<button class="sub-btn" id="subBtn" onclick="doSubmit('${key}')">SUBMIT / जमा करें</button>`;
+  h += '<div style="height:24px"></div>';
+  document.getElementById('formContent').innerHTML = h;
+  showScreen('formScreen');
+}
+
+function showComingSoon(key) {
+  document.getElementById('formTitle').textContent = 'Coming Soon';
+  document.getElementById('formHindi').textContent = '';
+  document.getElementById('formContent').innerHTML = `
+    <div class="sw">
+      <div class="sw-ic">🔧</div>
+      <div class="sw-title">COMING SOON</div>
+      <div class="sw-sub">Connect your Apps Script URL<br>to enable live data submission</div>
+      <button class="sub-btn" style="max-width:180px;margin-top:20px" onclick="closeForm()">Back / वापस</button>
+    </div>`;
+  showScreen('formScreen');
+}
+
+function closeForm() { showScreen('mainScreen'); }
+
+async function doSubmit(key) {
+  const fm = FORMS[key];
+  const btn = document.getElementById('subBtn');
+  if (!fm || !btn) return;
+
+  const data = {};
+  fm.fields.forEach((f, i) => {
+    const el = document.getElementById('ff' + i);
+    data[f.k || f.l] = el ? el.value : '';
+  });
+
+  btn.textContent = 'Submitting... / जमा हो रहा है...';
+  btn.classList.add('loading');
+
+  const result = await submitData(key, data);
+
+  document.getElementById('formContent').innerHTML = `
+    <div class="sw">
+      <div class="sw-ic">✓</div>
+      <div class="sw-title">SUBMITTED!</div>
+      <div class="sw-sub">
+        Data saved to Google Sheets<br>
+        डेटा सेव हो गया
+        ${result.demo ? '<br><br><span style="font-size:10px;color:var(--text4)">Demo mode — connect Apps Script to go live</span>' : ''}
+      </div>
+      <button class="sub-btn" style="max-width:180px;margin-top:20px" onclick="closeForm();refreshData()">Done / वापस</button>
+    </div>`;
+
+  await loadAllData();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('out');
+  }, 1400);
+});
+</script>
+
+<!--
+================================================================
+HOW TO CONNECT TO YOUR GOOGLE SHEET — STEP BY STEP
+================================================================
+
+STEP 1 — Add doPost() to your Apps Script:
+Open Google Sheet → Extensions → Apps Script
+Add this function BELOW your existing MASTER script:
+
+function doPost(e) {
+  const body   = JSON.parse(e.postData.contents);
+  const action = body.action;
+  const data   = body.data;
+  const ss     = SpreadsheetApp.getActiveSpreadsheet();
+
+  try {
+    if (action === 'jobOrder') {
+      const cType = data.clientType, invNo = data.invoiceNo;
+      const plating = data.platingType;
+      const jobNo = generateJobOrderNo(cType, invNo);
+      const turn = CONFIG.PLATING_TYPES.find(p=>p.name===plating)?.turnaround || 2;
+      const eta = new Date(); eta.setDate(eta.getDate() + turn);
+      const estVal = data.rateType === 'Per Piece'
+        ? (parseFloat(data.pieces)||0) * (parseFloat(data.rate)||0)
+        : (parseFloat(data.weight)||0) * (parseFloat(data.rate)||0);
+      ss.getSheetByName('JOB_ORDERS').appendRow([
+        jobNo, new Date(), data.clientName, cType, invNo,
+        data.baseMetal, plating, data.pieces, data.weight,
+        data.rateType, data.rate, estVal,
+        'Received', new Date(), eta, '', 'Pending', '', '',
+        data.instructions, '', getCurrentFY()
+      ]);
+    }
+    else if (action === 'payment') {
+      ss.getSheetByName('INCOME_DB').appendRow([
+        new Date(), new Date(), data.clientName, '', data.invoiceNo,
+        data.jobOrderNo, data.amount, data.paymentMode, data.bankAccount,
+        data.referenceNo, '', data.transactionType, data.notes, getCurrentFY()
+      ]);
+    }
+    else if (action === 'expense') {
+      ss.getSheetByName('EXPENSE_DB').appendRow([
+        new Date(), data.date, data.expenseType, data.details,
+        data.amount, data.vendor, data.invoiceNo, data.paymentMode,
+        data.bankAccount, '', data.notes, getCurrentFY()
+      ]);
+    }
+    else if (action === 'labEntry') {
+      const inv = ss.getSheetByName('INVENTORY_DB');
+      const fy  = getCurrentFY();
+      const mats = [
+        ['Gold (GPC)','GMS','Metal',data.goldGms],
+        ['Silver (SPC)','GMS','Metal',data.silverGms],
+        ['Rhodium','ML','Metal',data.rhodiumMl],
+        ['White Bronze','GMS','Metal',data.whiteBronzeGms],
+        ['Nickel Anode','KG','Metal',data.nickelKg],
+        ['Copper Anode','KG','Metal',data.copperKg],
+        ['Copper Wire','GMS','Metal',data.wireGms],
+        ['K20','GMS','Chemical',data.k20Gms],
+        ['KCN','GMS','Chemical',data.kcnGms],
+        ['Lacquer','ML','Chemical',data.lacquerMl],
+      ];
+      mats.forEach(([name,unit,type,val]) => {
+        if (val && parseFloat(val) > 0)
+          inv.appendRow([new Date(),new Date(),type,name,unit,'Used',parseFloat(val),'',0,0,data.jobOrderNo,'',fy]);
+      });
+      const jo = ss.getSheetByName('JOB_ORDERS').getDataRange().getValues();
+      for (let i=1;i<jo.length;i++) {
+        if (jo[i][0]===data.jobOrderNo) {
+          ss.getSheetByName('JOB_ORDERS').getRange(i+1,13).setValue(data.stage);
+          ss.getSheetByName('JOB_ORDERS').getRange(i+1,14).setValue(new Date());
+          break;
+        }
+      }
+      checkInventoryLevels();
+    }
+    else if (action === 'stageUpdate') {
+      const jo = ss.getSheetByName('JOB_ORDERS').getDataRange().getValues();
+      for (let i=1;i<jo.length;i++) {
+        if (jo[i][0]===data.jobOrderNo) {
+          ss.getSheetByName('JOB_ORDERS').getRange(i+1,13).setValue(data.newStage);
+          ss.getSheetByName('JOB_ORDERS').getRange(i+1,14).setValue(new Date());
+          if (data.newStage==='Dispatched') ss.getSheetByName('JOB_ORDERS').getRange(i+1,19).setValue(new Date());
+          break;
+        }
+      }
+    }
+    else if (action === 'qcForm') {
+      const orig = parseInt(data.originalPcs)||0, act = parseInt(data.actualPcs)||0;
+      if (orig !== act) sendAlert('Piece Count Mismatch — '+data.jobOrderNo,`Original: ${orig} | Actual: ${act}`);
+      const stage = data.qcStatus==='Passed'||data.qcStatus==='Passed with minor issues'
+        ? 'Ready for Dispatch' : data.qcStatus==='Failed' ? 'QC Failed — Rework' : 'Packing & QC';
+      const jo = ss.getSheetByName('JOB_ORDERS').getDataRange().getValues();
+      for (let i=1;i<jo.length;i++) {
+        if (jo[i][0]===data.jobOrderNo) {
+          const r = ss.getSheetByName('JOB_ORDERS');
+          r.getRange(i+1,13).setValue(stage);
+          r.getRange(i+1,14).setValue(new Date());
+          r.getRange(i+1,16).setValue(act);
+          r.getRange(i+1,17).setValue(data.qcStatus);
+          r.getRange(i+1,18).setValue(data.qcIssue);
+          break;
+        }
+      }
+    }
+    else if (action === 'taskForm' || action === 'addReminder') {
+      const taskId = 'T'+Utilities.formatDate(new Date(),'Asia/Kolkata','yyyyMMddHHmmss');
+      ss.getSheetByName('TASKS').appendRow([
+        taskId, new Date(), data.createdBy||data.addedBy||'App',
+        data.taskTitle||data.title, data.description||data.notes||'',
+        data.department||'All Departments', data.assignee||data.person||'',
+        data.priority||'Medium', data.dueDate||data.date||'',
+        data.status||'Pending', '', data.taskHindi||''
+      ]);
+    }
+    else if (action === 'inventoryP') {
+      logInventoryPurchase(data.itemName, data.itemType, data.quantity, data.unit, data.vendor, data.ratePerUnit);
+    }
+    else if (action === 'updateTaskStatus') {
+      const ts = ss.getSheetByName('TASKS').getDataRange().getValues();
+      for (let i=1;i<ts.length;i++) {
+        if (ts[i][0]===data.taskId) {
+          ss.getSheetByName('TASKS').getRange(i+1,10).setValue(data.status);
+          if (data.status==='Done') ss.getSheetByName('TASKS').getRange(i+1,11).setValue(new Date());
+          break;
+        }
+      }
+    }
+    else if (action === 'windingDone' || action === 'unwindingDone') {
+      const stageName = action==='windingDone' ? 'Lab — Copper Plating' : 'Packing & QC';
+      const jo = ss.getSheetByName('JOB_ORDERS').getDataRange().getValues();
+      for (let i=1;i<jo.length;i++) {
+        if (jo[i][0]===data.jobOrderNo) {
+          ss.getSheetByName('JOB_ORDERS').getRange(i+1,13).setValue(stageName);
+          ss.getSheetByName('JOB_ORDERS').getRange(i+1,14).setValue(new Date());
+          break;
+        }
+      }
+      if (action==='windingDone' && data.wireGms && parseFloat(data.wireGms)>0) {
+        ss.getSheetByName('INVENTORY_DB').appendRow([
+          new Date(),new Date(),'Metal','Copper Wire','GMS','Used',
+          parseFloat(data.wireGms),'',0,0,data.jobOrderNo,'',getCurrentFY()
+        ]);
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({success:true}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({success:false,error:err.message}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+STEP 2 — Deploy as Web App:
+  Extensions → Apps Script → Deploy → New Deployment
+  Type: Web App
+  Execute as: Me
+  Who has access: Anyone
+  → Copy URL → paste in CFG.SCRIPT_URL at top of this file
+
+STEP 3 — Make Sheet public (read-only):
+  Google Sheet → Share → Anyone with link → Viewer
+
+STEP 4 — Host on GitHub Pages:
+  1. github.com → New repository → name: alchemist-app → Public
+  2. Upload this file → rename to index.html
+  3. Settings → Pages → Branch: main → Save
+  4. Your app URL: https://YOURUSERNAME.github.io/alchemist-app
+
+STEP 5 — Install on tablets:
+  Android: Open URL in Chrome → 3-dot menu → Add to Home Screen
+  iPad:    Open URL in Safari → Share button → Add to Home Screen
+  Opens fullscreen — no browser bar — feels like a native app
+
+DEPARTMENT PINS:
+  Reception:    1111
+  Lab:          2222
+  Packing & QC: 3333
+  Workstation 1: 4444
+  Workstation 2: 5555
+  Admin:         0000
+
+================================================================
+-->
+</body>
+</html>
